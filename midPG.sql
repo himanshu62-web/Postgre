@@ -279,7 +279,118 @@ ON sd.customer_name= rc.customer_name
  )
  select * from recursive_cte;
  
+-- ARRAY
+-- using any 
+SELECT * FROM sales_data
+WHERE order_status ILIKE any(
+ARRAY ['Cancelled','Pending']);
+
+
+-- using all 
+SELECT * FROM sales_data
+WHERE order_status ILIKE ALL(
+ARRAY ['Cancelled']);
+
+-- Retrieve orders paid through Cash or Card
+SELECT
+customer_name,
+payment_method,
+total_amount
+FROM sales_data
+WHERE payment_method ILIKE ANY(
+ARRAY['Cash', 'Card']
+);
  
+-- 1. Create table with JSONB
+CREATE TABLE json_products(
+id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+name varchar(255) NOT NULL,
+properties JSONB
+);
+
+-- 2. Insert JSONB data
+INSERT INTO json_products (name, properties)
+VALUES
+(
+    'Nike T-shirt',
+    '{"color": "white", "size": ["S", "M", "L", "XL"]}'
+),
+(
+    'Adidas Shoes',
+    '{"color": "black", "size": ["40", "41", "42"], "price": 5000}'
+)
+RETURNING *;
+ 
+-- Extract product color using ->.
+SELECT  
+name, properties ->'color' AS color -- returns the json value 
+FROM json_products
+
+--Extract product color using ->>.
+SELECT  
+name, properties ->>'color' AS color -- returns as text
+FROM json_products
+
+SELECT
+    properties -> 'color' AS json_color,
+    properties ->> 'color' AS text_color
+FROM json_products;
+
+-- Find products with white color
+SELECT *
+FROM json_products
+WHERE properties ->> 'color' = 'white';
+
+-- HSTORE
+--HSTORE stores both keys and values as text. It also does not support nested objects or arrays.
+-- 1. Enable HSTORE extension
+CREATE EXTENSION IF NOT EXISTS hstore;
+-- 2. Create books table
+CREATE TABLE books (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title VARCHAR(255),
+    attr HSTORE -- Stores multiple key-value pairs using HSTORE
+);
+-- 3. Insert records
+
+INSERT INTO books (title, attr)
+VALUES
+(
+    'PostgreSQL Guide',
+    '"author" => "John",
+     "publisher" => "OReilly",
+     "weight" => "500",
+     "ISBN-13" => "978-1449370001"'
+),
+(
+    'SQL Fundamentals',
+    '"author" => "David",
+     "publisher" => "TechPress",
+     "weight" => "350",
+     "ISBN-13" => "978-1234567890"'
+)
+RETURNING *;
+
+SELECT attr
+FROM books;
+
+-- Extract a specific value using ->.
+SELECT
+    title,
+    attr -> 'author' AS author
+FROM books;
+-- Extract multiple attributes.
+SELECT
+    title,
+    attr -> 'author' AS author,
+    attr -> 'publisher' AS publisher,
+    attr -> 'weight' AS weight
+FROM books;
+
+SELECT *
+FROM books
+WHERE attr ? 'author'; -- the ? operator to check whether a key exists.
+
 
 
 
