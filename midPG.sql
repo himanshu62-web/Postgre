@@ -214,7 +214,7 @@ WHERE customer_country = 'Egypt';
 
 -- INTERSECT
 -- Find customer names that have orders
--- in both Nepal and India
+-- in both pakistan and egypt 
 
 SELECT customer_name
 FROM sales_data
@@ -225,8 +225,8 @@ FROM sales_data
 WHERE customer_country = 'Egypt';
 
 --EXCEPT
--- Find customers who have orders in Nepal
--- but do not have orders in India
+-- Find customers who have orders in pakistan
+-- but do not have orders in egypt 
 SELECT 
 customer_id,
 customer_name
